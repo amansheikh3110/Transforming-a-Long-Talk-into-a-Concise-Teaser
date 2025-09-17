@@ -1,0 +1,116 @@
+Video Editing Workflow Using FFmpeg
+
+1. Cutting the Original Video into Snippets
+
+We began with the full lecture video and identified six key sections that would form the core of our teaser.
+Using ffmpeg, we cut these specific time ranges into six separate clips, ensuring each was properly trimmed to the second.
+
+Commands -
+
+# Clip 1 
+ffmpeg -ss 0.00 -i "input.mp4" -t 34.16 -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -vf "scale=1280:720,setsar=1" clip01.mp4
+
+# Clip 2 
+ffmpeg -ss 314.32 -i "input.mp4" -t 30.72 -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -vf "scale=1280:720,setsar=1" clip02.mp4
+
+# Clip 3 
+ffmpeg -ss 97.04 -i "input.mp4" -t 6.32 -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -vf "scale=1280:720,setsar=1" clip03.mp4
+
+# Clip 4 
+ffmpeg -ss 1646.56 -i "input.mp4" -t 27.20 -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -vf "scale=1280:720,setsar=1" clip04.mp4
+
+# Clip 5 
+ffmpeg -ss 1779.52 -i "input.mp4" -t 44.16 -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -vf "scale=1280:720,setsar=1" clip05.mp4
+
+# Clip 6 
+ffmpeg -ss 2895.36 -i "input.mp4" -t 23.12 -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k -vf "scale=1280:720,setsar=1" clip06.mp4
+
+
+
+2. Creating Title Clips
+
+For smoother storytelling and to give context between clips, we generated black title cards with text.
+Each title card was 2 seconds long, 1280×720 resolution, with centered white text and a silent audio track so that later concatenation would not break.
+
+Commands - 
+
+#title 1
+ffmpeg -f lavfi -i color=c=black:s=1280x720:d=3 -f lavfi -i anullsrc=r=44100:cl=stereo -shortest -vf "drawtext=fontfile='C\\:/Windows/Fonts/arial.ttf':text='Consciousness Beyond the Body':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2" -c:v libx264 -c:a aac -b:a 128k title01.mp4
+
+
+#title 2
+ffmpeg -f lavfi -i color=c=black:s=1280x720:d=3 -f lavfi -i anullsrc=r=44100:cl=stereo -shortest -vf "drawtext=fontfile=arial.ttf:text='A Life-Changing Experience':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2" -c:v libx264 -c:a aac -b:a 128k title02.mp4
+
+
+#title 3
+ffmpeg -f lavfi -i color=c=black:s=1280x720:d=3 -f lavfi -i anullsrc=r=44100:cl=stereo -shortest -vf "drawtext=fontfile=arial.ttf:text='The Quantum Turn':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2" -c:v libx264 -c:a aac -b:a 128k title03.mp4
+
+
+#title 4
+ffmpeg -f lavfi -i color=c=black:s=1280x720:d=3 -f lavfi -i anullsrc=r=44100:cl=stereo -shortest -vf "drawtext=fontfile=arial.ttf:text=''What Makes Qubits Different?':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2" -c:v libx264 -c:a aac -b:a 128k title04.mp4
+
+
+#title 5
+ffmpeg -f lavfi -i color=c=black:s=1280x720:d=3 -f lavfi -i anullsrc=r=44100:cl=stereo -shortest -vf "drawtext=fontfile=arial.ttf:text='Free Will and the Collapse of Reality':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2" -c:v libx264 -c:a aac -b:a 128k title05.mp4
+
+
+#title 6
+ffmpeg -f lavfi -i color=c=black:s=1280x720:d=3 -f lavfi -i anullsrc=r=44100:cl=stereo -shortest -vf "drawtext=fontfile=arial.ttf:text='Are Trees Conscious Too?':fontcolor=white:fontsize=48:x=(w-text_w)/2:y=(h-text_h)/2" -c:v libx264 -c:a aac -b:a 128k title06.mp4
+
+
+
+3. Adding Fade Effects to the Clips
+
+To avoid abrupt transitions, we applied fade in and fade out effects on the six original clips.
+This gave a polished look, with each clip gradually entering and leaving the screen (both video and audio).
+
+Commands - 
+
+#clip01_fade
+ffmpeg -i clip01.mp4 -vf "fade=t=out:st=30:d=1" -c:a copy clip01_fade.mp4
+
+
+#clip02_fade
+ffmpeg -i clip02.mp4 -vf "fade=t=out:st=30:d=1" -c:a copy clip02_fade.mp4
+
+
+#clip03_fade
+ffmpeg -i clip03.mp4 -vf "fade=t=out:st=30:d=1" -c:a copy clip03_fade.mp4
+
+
+#clip04_fade
+ffmpeg -i clip04.mp4 -vf "fade=t=out:st=30:d=1" -c:a copy clip04_fade.mp4
+
+
+#clip05_fade
+ffmpeg -i clip05.mp4 -vf "fade=t=out:st=30:d=1" -c:a copy clip05_fade.mp4
+
+
+#clip06_fade
+ffmpeg -i clip06.mp4 -vf "fade=t=out:st=30:d=1" -c:a copy clip06_fade.mp4
+
+
+
+4. Merging the Clips and Title Cards
+
+Once we had:
+
+Six faded video clips, and
+
+Six title clips with text,
+
+we merged them together in the sequence:
+Title → Clip → Title → Clip … until the end.
+
+This was done using ffmpeg’s concat filter, ensuring that video and audio streams remained synchronized across the whole project.
+
+Commands - 
+
+ffmpeg -i title01.mp4 -i clip01_fade.mp4 `
+-i title02.mp4 -i clip02_fade.mp4 `
+-i title03.mp4 -i clip03_fade.mp4 `
+-i title04.mp4 -i clip04_fade.mp4 `
+-i title05.mp4 -i clip05_fade.mp4 `
+-i title06.mp4 -i clip06_fade.mp4 `
+-filter_complex "[0:v][0:a][1:v][1:a][2:v][2:a][3:v][3:a][4:v][4:a][5:v][5:a][6:v][6:a][7:v][7:a][8:v][8:a][9:v][9:a][10:v][10:a][11:v][11:a] concat=n=12:v=1:a=1 [v][a]" `
+-map "[v]" -map "[a]" -c:v libx264 -preset fast -crf 23 -c:a aac -b:a 128k teaser_final.mp4
